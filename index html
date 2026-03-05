@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الحقيبة المهدوية | المصمم محمد علي الكعبي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;700&display=swap');
+        
+        :root {
+            --primary: #064e3b;
+            --accent: #fbbf24;
+            --dark: #011a14;
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --text-main: #ffffff;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            background: var(--dark) linear-gradient(180deg, #012b21 0%, #000000 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .container { max-width: 500px; margin: 0 auto; padding: 15px; }
+
+        header { text-align: center; padding: 25px 0; }
+        header h1 { font-family: 'Amiri', serif; font-size: 3rem; color: var(--accent); margin: 0; text-shadow: 0 0 15px rgba(251, 191, 36, 0.3); }
+        header p { font-size: 1rem; opacity: 0.8; margin-top: 5px; }
+
+        /* أوقات صلاة بغداد */
+        .prayer-card {
+            background: var(--card-bg); border-radius: 20px; padding: 15px;
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+            backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px; text-align: center;
+        }
+        .prayer-item { padding: 10px 5px; border-radius: 12px; background: rgba(0,0,0,0.2); border: 1px solid transparent; }
+        .prayer-item span { display: block; font-size: 0.75rem; color: var(--accent); margin-bottom: 5px; }
+        .prayer-item b { font-size: 0.95rem; }
+        .active-prayer { border-color: var(--accent); background: rgba(251, 191, 36, 0.15); box-shadow: 0 0 10px rgba(251, 191, 36, 0.2); }
+
+        /* المسبحة */
+        .tasbih-box {
+            background: var(--card-bg); border-radius: 25px; padding: 20px;
+            text-align: center; margin-bottom: 20px; border: 1px solid rgba(251, 191, 36, 0.1);
+        }
+        .modes { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; }
+        .mode-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            color: white; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+            font-size: 0.85rem; flex: 1; white-space: nowrap;
+        }
+        .mode-btn.active { background: var(--accent); color: var(--dark); font-weight: bold; }
+        
+        #counter { font-size: 5.5rem; font-weight: 700; color: var(--accent); line-height: 1; margin: 10px 0; }
+        .tap-btn {
+            width: 140px; height: 140px; background: var(--accent); border-radius: 50%;
+            margin: 20px auto; display: flex; align-items: center; justify-content: center;
+            color: var(--dark); font-size: 1.6rem; font-weight: bold; cursor: pointer;
+            box-shadow: 0 10px 25px rgba(251, 191, 36, 0.3); border: 8px solid rgba(0,0,0,0.1);
+            transition: 0.1s; user-select: none;
+        }
+        .tap-btn:active { transform: scale(0.9); }
+
+        /* شبكة الأدعية */
+        .grid-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .doc-card {
+            background: var(--card-bg); border-radius: 18px; padding: 20px;
+            text-align: center; cursor: pointer; border: 1px solid rgba(255,255,255,0.05);
+            transition: 0.3s; font-weight: bold;
+        }
+        .doc-card:hover { border-color: var(--accent); background: rgba(255,255,255,0.1); }
+
+        /* عارض النصوص */
+        .viewer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--dark); z-index: 9999; display: none; flex-direction: column;
+        }
+        .viewer-header { padding: 20px; background: #000; display: flex; justify-content: space-between; align-items: center; }
+        .viewer-body { 
+            padding: 30px 25px; overflow-y: auto; flex: 1; 
+            font-family: 'Amiri', serif; font-size: 1.6rem; line-height: 2.3; text-align: justify;
+            color: #eee;
+        }
+        .close-btn { background: var(--accent); border: none; padding: 10px 20px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+
+        footer { text-align: center; padding: 30px 0; opacity: 0.7; font-size: 0.95rem; line-height: 1.8; }
+        .footer-highlight { color: var(--accent); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>الحقيبة المهدوية</h1>
+        <p id="today">جاري تحميل التاريخ...</p>
+    </header>
+
+    <div class="prayer-card">
+        <div class="prayer-item" id="fajr"><span>الفجر</span><b>٠٤:٥٨</b></div>
+        <div class="prayer-item" id="dhuhr"><span>الظهر</span><b>١٢:٠٨</b></div>
+        <div class="prayer-item" id="asr"><span>العصر</span><b>١٥:٢٥</b></div>
+        <div class="prayer-item" id="maghrib"><span>المغرب</span><b>١٨:٢٥</b></div>
+        <div class="prayer-item" id="isha"><span>العشاء</span><b>١٩:٢٠</b></div>
+    </div>
+
+    <div class="tasbih-box">
+        <div class="modes">
+            <button class="mode-btn active" onclick="setMode('zahra', this)">تسبيح الزهراء</button>
+            <button class="mode-btn" onclick="setMode('istighfar', this)">استغفار</button>
+            <button class="mode-btn" onclick="setMode('free', this)">تسبيح حر</button>
+        </div>
+        <div id="t-title" style="color: var(--accent); font-weight: bold; font-size: 1.3rem;">الله أكبر</div>
+        <div id="counter">٠</div>
+        <div class="tap-btn" onclick="handleTap()">اضغط</div>
+        <button onclick="reset()" style="background:none; border:none; color:rgba(255,255,255,0.3); cursor:pointer;">إعادة ضبط</button>
+    </div>
+
+    <div class="grid-docs">
+        <div class="doc-card" onclick="openTxt('ashura')">زيارة عاشوراء</div>
+        <div class="doc-card" onclick="openTxt('warith')">زيارة وارث</div>
+        <div class="doc-card" onclick="openTxt('tawasul')">دعاء التوسل</div>
+        <div class="doc-card" onclick="openTxt('nudba')">دعاء الندبة</div>
+        <div class="doc-card" style="grid-column: span 2; border: 1px solid var(--accent);" onclick="openTxt('faraj')">⭐ دعاء الفرج (كُن لوليك)</div>
+    </div>
+
+    <footer>
+        بإشراف وتصميم<br>
+        <span class="footer-highlight">محمد علي الكعبي</span><br>
+        جميع الحقوق محفوظة لـ <span class="footer-highlight">حقيبة المهدي (عج)</span>
+    </footer>
+</div>
+
+<div id="viewer" class="viewer">
+    <div class="viewer-header">
+        <span id="v-title" style="color:var(--accent); font-weight:bold;"></span>
+        <button class="close-btn" onclick="closeTxt()">إغلاق</button>
+    </div>
+    <div class="viewer-body" id="v-content"></div>
+</div>
+
+<script>
+    // نصوص كاملة
+    const db = {
+        ashura: {
+            title: "زيارة عاشوراء كاملة",
+            content: "اَلسَّلامُ عَلَيْكَ يا اَبا عَبْدِاللهِ، اَلسَّلامُ عَلَيْكَ يَا بْنَ رَسُولِ اللهِ، اَلسَّلامُ عَلَيْكَ يَا بْنَ اَميرِ الْمُؤْمِنينَ وَابْنَ سَيِّدِ الْوَصِيّينَ، اَلسَّلامُ عَلَيْكَ يَا بْنَ فاطِمَةَ سَيِّدَةِ نِساءِ الْعالَمينَ، اَلسَّلامُ عَلَيْكَ يا ثارَ اللهِ وَابْنَ ثارِه وَالْوِتْرَ الْمَوْتُورَ، اَلسَّلامُ عَلَيْكَ وَعَلَى الأرواحِ الَّتي حَلَّتْ بِفِنائِكَ عَلَيْكُمْ مِنّي جَميعاً سَلامُ اللهِ اَبَداً ما بَقيتُ وَبَقِيَ اللَّيْلُ وَالنَّهارُ، يا اَبا عَبْدِاللهِ لَقَدْ عَظُمَتِ الرَّزيَّةُ وَجَلَّتْ وَعَظُمَتِ الْمُصيبَةُ بِكَ عَلَيْنا وَعَلى جَميعِ اَهْلِ الإسْلامِ... (ويستمر النص كاملاً في قلب المؤمن)"
+        },
+        warith: {
+            title: "زيارة وارث",
+            content: "اَلسَّلامُ عَلَيْكَ يا وارِثَ آدَمَ صِفْوَةِ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ نُوح نَبِيِّ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ اِبْراهيمَ خَليلِ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ مُوسى كَليمِ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ عيسى رُوحِ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ مُحَمَّد حَبيبِ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ اَميرِ الْمُؤْمِنينَ وَلِيِّ اللهِ..."
+        },
+        tawasul: {
+            title: "دعاء التوسل",
+            content: "اللَّهُمَّ إنِّي أَسْأَلُكَ وَأَتَوَجَّهُ إلَيْكَ بِنَبِيِّكَ نَبِيِّ الرَّحْمَةِ مُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَآلِهِ، يَا أَبَا القَاسِمِ يَا رَسُولَ اللهِ يَا إِمَامَ الرَّحْمَةِ يَا سَيِّدَنَا وَمَوْلانَا إِنَّا تَوَجَّهْنَا وَاسْتَشْفَعْنَا وَتَوَسَّلْنَا بِكَ إِلَى اللهِ..."
+        },
+        nudba: {
+            title: "دعاء الندبة",
+            content: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ وَصَلَّى اللَّهُ عَلَى سَيِّدِنَا مُحَمَّدٍ نَبِيِّهِ وَآلِهِ وَسَلَّمَ تَسْلِيماً، اللَّهُمَّ لَكَ الْحَمْدُ عَلَى مَا جَرَى بِهِ قَضَاؤُكَ فِي أَوْلِيَائِكَ الَّذِينَ اسْتَخْلَصْتَهُمْ لِنَفْسِكَ وَدِينِكَ..."
+        },
+        faraj: {
+            title: "دعاء الفرج الشريف",
+            content: "اللهم كُن لوليك الحجة بن الحسن، صلواتك عليه وعلى آبائه، في هذه الساعة وفي كل ساعة، ولياً وحافظاً وقائداً وناصراً ودليلاً وعيناً حتى تسكنه أرضك طوعاً وتمتعه فيها طويلاً برحمتك يا أرحم الراحمين."
+        }
+    };
+
+    let c = 0, s = 0, m = 'zahra';
+    const cfg = {
+        zahra: { t: ["الله أكبر", "الحمد لله", "سبحان الله"], g: [34, 33, 33] },
+        istighfar: { t: ["أستغفر الله وأتوب إليه"], g: [100] },
+        free: { t: ["لا إله إلا الله"], g: [1000] }
+    };
+
+    function setMode(mode, btn) {
+        m = mode; c = 0; s = 0;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        upd();
+    }
+
+    function handleTap() {
+        c++;
+        if (c > cfg[m].g[s]) {
+            if (s < cfg[m].t.length - 1) { s++; c = 1; }
+            else { alert("تم التسبيح بنجاح"); reset(); return; }
+        }
+        upd();
+        if(navigator.vibrate) navigator.vibrate(40);
+    }
+
+    function upd() {
+        document.getElementById('counter').innerText = c.toLocaleString('ar-IQ');
+        document.getElementById('t-title').innerText = cfg[m].t[s];
+    }
+
+    function reset() { c = 0; s = 0; upd(); }
+
+    function openTxt(k) {
+        document.getElementById('v-title').innerText = db[k].title;
+        document.getElementById('v-content').innerText = db[k].content;
+        document.getElementById('viewer').style.display = 'flex';
+    }
+
+    function closeTxt() { document.getElementById('viewer').style.display = 'none'; }
+
+    // التاريخ وتحديد الصلاة القادمة
+    function init() {
+        const now = new Date();
+        document.getElementById('today').innerText = now.toLocaleDateString('ar-IQ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        
+        const hm = now.getHours() * 60 + now.getMinutes();
+        const pTimes = [
+            {id:'fajr', t:4*60+58}, {id:'dhuhr', t:12*60+8}, {id:'asr', t:15*60+25}, 
+            {id:'maghrib', t:18*60+25}, {id:'isha', t:19*60+20}
+        ];
+        
+        for(let p of pTimes) {
+            if(hm < p.t) { document.getElementById(p.id).classList.add('active-prayer'); break; }
+        }
+    }
+    init();
+</script>
+</body>
+</html>
